@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Referencias</title>
+    <script is:inline>
+      let lang = 'es';
+      try { if (localStorage.getItem('lang') === 'en') lang = 'en'; } catch {}
+      location.replace(`/${lang}/`);
+    </script>
+  </head>
+  <body><a href="/es/">Español</a> · <a href="/en/">English</a></body>
+</html>

@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { langPaths, useT, type Lang } from '../../../i18n';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+---
+<BaseLayout lang={lang}>
+  <div data-detail data-lang={lang} data-messages={JSON.stringify(t)}>{t.loading}</div>
+</BaseLayout>
+<script>
+  import '../../../scripts/detail';
+</script>

@@ -1,0 +1,20 @@
+---
+import { languages, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const rest = Astro.url.pathname.replace(/^\/(es|en)/, '');
+---
+<div class="flex gap-1 text-sm">
+  {Object.keys(languages).map((code) => (
+    <a href={`/${code}${rest}`} data-lang-link={code}
+      class:list={['rounded px-2 py-1 uppercase', code === lang && 'bg-violet-600']}>{code}</a>
+  ))}
+</div>
+<script>
+  // Conserva los filtros (y el id) al cambiar de idioma, y recuerda la elección
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      link.search = location.search;
+      try { localStorage.setItem('lang', link.dataset.langLink!); } catch {}
+    });
+  });
+</script>

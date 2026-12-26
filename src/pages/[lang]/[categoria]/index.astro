@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Gallery from '../../../components/Gallery.astro';
+import { categories, languages, type Lang } from '../../../i18n';
+export const getStaticPaths = () =>
+  Object.keys(languages).flatMap((lang) =>
+    categories.map((categoria) => ({ params: { lang, categoria } })));
+const lang = Astro.params.lang as Lang;
+const categoria = Astro.params.categoria!;
+---
+<BaseLayout lang={lang} current={categoria}><Gallery lang={lang} category={categoria} /></BaseLayout>

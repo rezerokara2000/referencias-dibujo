@@ -1,0 +1,11 @@
+{
+  "title": "Referencias para dibujo", "all": "Todo",
+  "character": "Personajes", "clothing": "Ropa", "pose": "Poses", "background": "Fondos",
+  "characterOne": "Personaje", "anyCharacter": "Todos los personajes",
+  "findTag": "Buscar tag…", "filters": "Filtros", "clear": "Limpiar", "more": "Cargar más",
+  "loading": "Cargando…", "empty": "No hay imágenes con esos filtros.",
+  "error": "No se pudo cargar. Revisa la conexión y tu archivo .env.",
+  "notFound": "Imagen no encontrada.", "source": "Ver sitio de origen", "extras": "Imágenes extra",
+  "outfit": "Outfit", "colors": "Colores", "tags": "Tags", "copied": "Copiado",
+  "hair": "Cabello", "skin": "Piel", "blouse": "Blusa", "eyes": "Ojos"
+}
