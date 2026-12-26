@@ -1,5 +1,6 @@
 import { el } from '../lib/dom';
 import { getFilterOptions, searchImages, PAGE_SIZE } from '../lib/queries';
+import { setThumb } from '../lib/thumb';
 
 const root = document.querySelector<HTMLElement>('[data-gallery]')!;
 const { lang, category } = root.dataset;
@@ -9,36 +10,50 @@ const select = $<HTMLSelectElement>('character');
 const finder = $<HTMLInputElement>('finder');
 const grid = $('grid');
 const status = $('status');
-const more = $<HTMLButtonElement>('more');
+const pager = $('pager');
+const prev = $<HTMLButtonElement>('prev');
+const next = $<HTMLButtonElement>('next');
+const pageLabel = $('counter');
 const msg = root.dataset;
 
 const params = new URLSearchParams(location.search);
 const selected = new Set(params.getAll('tag').map((t) => t.toLowerCase()));
 let character = params.get('character');
-let page = 0;
+let page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
 let request = 0; // descarta respuestas de búsquedas antiguas
 
-async function load(reset: boolean) {
+// Guarda filtros y página en la URL
+function saveUrl() {
+  const query = new URLSearchParams();
+  if (character) query.set('character', character);
+  selected.forEach((t) => query.append('tag', t));
+  if (page > 1) query.set('page', String(page));
+  history.replaceState(null, '', query.size ? `?${query}` : location.pathname);
+}
+
+async function load() {
   const current = ++request;
-  if (reset) {
-    page = 0;
-    grid.replaceChildren();
-  }
-  more.hidden = true;
+  saveUrl();
+  grid.replaceChildren();
+  pager.hidden = true;
   status.textContent = msg.loading!;
   try {
-    const images = await searchImages(
+    const { images, total } = await searchImages(
       { categoria: category || null, personaje: character, tags: [...selected] },
       page,
     );
     if (current !== request) return;
+    const pages = Math.ceil(total / PAGE_SIZE);
+    if (!images.length && page > 1) {
+      page = 1;
+      return load();
+    }
     for (const image of images) {
       const img = el('img', {
-        src: image.miniatura_url || image.url,
         alt: `#${image.id}`,
-        loading: 'lazy',
         className: 'aspect-[3/4] w-full object-cover transition group-hover:scale-105',
       });
+      setThumb(img, image);
       grid.append(
         el('a', {
           href: `/${lang}/imagen/?id=${image.id}`,
@@ -48,25 +63,39 @@ async function load(reset: boolean) {
         }, img),
       );
     }
-    page++;
-    more.hidden = images.length < PAGE_SIZE;
-    status.textContent = grid.children.length ? '' : msg.empty!;
-  } catch (error) {
-    console.error(error);
+    pager.hidden = pages <= 1;
+    pageLabel.textContent = `${msg.page} ${page} ${msg.of} ${pages}`;
+    prev.disabled = page <= 1;
+    next.disabled = page >= pages;
+    status.textContent = images.length ? '' : msg.empty!;
+  } catch (error: any) {
     if (current !== request) return;
+    // Página fuera de rango (por ejemplo, ?page=99)
+    if (error?.code === 'PGRST103' && page > 1) {
+      page = 1;
+      return load();
+    }
+    console.error(error);
     status.textContent = msg.error!;
   }
 }
 
 function update() {
-  const next = new URLSearchParams();
-  if (character) next.set('character', character);
-  selected.forEach((t) => next.append('tag', t));
-  history.replaceState(null, '', next.size ? `?${next}` : location.pathname);
   root.querySelectorAll<HTMLButtonElement>('[data-tag]').forEach((b) => {
     b.setAttribute('aria-pressed', String(selected.has(b.dataset.tag!)));
   });
-  load(true);
+  load();
+}
+
+function changeFilters() {
+  page = 1;
+  update();
+}
+
+function goTo(target: number) {
+  page = target;
+  load();
+  root.scrollIntoView({ behavior: 'smooth' });
 }
 
 async function init() {
@@ -88,7 +117,7 @@ async function init() {
       button.setAttribute('aria-pressed', String(selected.has(value)));
       button.onclick = () => {
         selected.has(value) ? selected.delete(value) : selected.add(value);
-        update();
+        changeFilters();
       };
       $(`group-${tipo}`).append(button);
     }
@@ -99,7 +128,7 @@ async function init() {
 
 select.onchange = () => {
   character = select.value || null;
-  update();
+  changeFilters();
 };
 finder.oninput = () => {
   const text = finder.value.trim().toLowerCase();
@@ -113,8 +142,9 @@ $<HTMLButtonElement>('clear').onclick = () => {
   select.value = '';
   finder.value = '';
   finder.dispatchEvent(new Event('input'));
-  update();
+  changeFilters();
 };
-more.onclick = () => load(false);
+prev.onclick = () => goTo(page - 1);
+next.onclick = () => goTo(page + 1);
 
 init();

@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 
-export const PAGE_SIZE = 48;
+export const PAGE_SIZE = 20;
 
 export type Image = {
   id: number;
@@ -12,10 +12,21 @@ export type Image = {
 
 export type Filters = { categoria: string | null; personaje: string | null; tags: string[] };
 
-export async function searchImages(f: Filters, page: number): Promise<Image[]> {
-  const { data, error } = await supabase
-    .rpc('buscar_imagenes', { p_categoria: f.categoria, p_personaje: f.personaje, p_tags: f.tags })
-    .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+export async function searchImages(f: Filters, page: number) {
+  const from = (page - 1) * PAGE_SIZE;
+  const { data, error, count } = await supabase
+    .rpc(
+      'buscar_imagenes',
+      { p_categoria: f.categoria, p_personaje: f.personaje, p_tags: f.tags },
+      { count: 'exact' },
+    )
+    .range(from, from + PAGE_SIZE - 1);
+  if (error) throw error;
+  return { images: data as Image[], total: count ?? 0 };
+}
+
+export async function getRelated(id: number) {
+  const { data, error } = await supabase.rpc('obtener_relacionadas', { p_id: id });
   if (error) throw error;
   return data as Image[];
 }
@@ -33,10 +44,10 @@ export async function getFilterOptions() {
 export async function getImage(id: number) {
   const { data, error } = await supabase
     .from('imagenes')
-    .select(`id, categoria, url, origen_url,
+    .select(`id, categoria, url, miniatura_url, origen_url,
       personajes(nombre),
       personajes_ropa(nombre, colores),
-      imagenes_extra(url, orden),
+      imagenes_extra(url, miniatura_url, orden),
       imagen_tags(tags(nombre))`)
     .eq('id', id)
     .order('orden', { referencedTable: 'imagenes_extra' })

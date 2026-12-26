@@ -5,7 +5,7 @@ const t = useT(lang);
 const groups = categories.filter((c) => c !== 'character');
 ---
 <div data-gallery data-lang={lang} data-category={category}
-  data-loading={t.loading} data-empty={t.empty} data-error={t.error}>
+  data-loading={t.loading} data-empty={t.empty} data-error={t.error} data-page={t.page} data-of={t.of}>
   <details class="mb-6 rounded-xl bg-slate-900 p-4" open>
     <summary class="cursor-pointer font-semibold">{t.filters}</summary>
     <div class="mt-4 space-y-4">
@@ -27,7 +27,11 @@ const groups = categories.filter((c) => c !== 'character');
   </details>
   <div data-grid class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"></div>
   <p data-status role="status" class="py-6 text-center text-slate-400"></p>
-  <button data-more type="button" hidden class="mx-auto block rounded-lg bg-violet-600 px-6 py-2">{t.more}</button>
+  <nav data-pager hidden class="flex items-center justify-center gap-3 pb-6">
+    <button data-prev type="button" class="rounded-lg bg-violet-600 px-4 py-2 disabled:opacity-40">← {t.prev}</button>
+    <span data-counter class="text-sm text-slate-400"></span>
+    <button data-next type="button" class="rounded-lg bg-violet-600 px-4 py-2 disabled:opacity-40">{t.next} →</button>
+  </nav>
 </div>
 <script>
   import '../scripts/gallery';
