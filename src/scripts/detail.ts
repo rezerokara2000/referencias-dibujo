@@ -27,14 +27,14 @@ function swatch(color: string) {
 }
 
 // Vuelve a la galería con los mismos filtros y página, si venías de ella
-function galleryUrl(category: string) {
+function galleryUrl() {
   try {
     const from = new URL(document.referrer);
     if (from.origin === location.origin && !from.pathname.includes('/imagen')) {
       return `/${lang}${from.pathname.replace(/^\/(es|en)/, '')}${from.search}`;
     }
   } catch {}
-  return `/${lang}/${category}/`;
+  return `/${lang}/`;
 }
 
 function infoPanel(image: any) {
@@ -56,7 +56,7 @@ function infoPanel(image: any) {
             el('div', { className: 'flex flex-wrap gap-2' }, ...[codes].flat().map(swatch))))));
     }
   }
-  const tags: string[] = image.imagen_tags.map((t: any) => t.tags.nombre);
+  const tags: string[] = [...image.ropa, ...image.pose, ...image.fondo];
   if (tags.length) {
     info.append(el('section', {}, heading(msg.tags),
       el('div', { className: 'flex flex-wrap gap-2' },
@@ -102,7 +102,7 @@ async function show(view: View, remember = true) {
     mainImage.src = view.url;
     mainLink.href = view.url;
     info.replaceChildren(infoPanel(image));
-    gallery.href = galleryUrl(image.categoria);
+    gallery.href = galleryUrl();
     back.hidden = !viewed.length;
     history.replaceState(null, '', `?id=${view.id}`);
     strip.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
@@ -145,13 +145,10 @@ async function init() {
       console.error(error);
       return [];
     });
-    const extras: Image[] = image.imagenes_extra;
-    if (!others.length && !extras.length) return;
+    if (!others.length) return;
     strip.append(
       thumbnail({ id, url: image.url }, image),
-      ...others.map((o) => thumbnail({ id: o.id, url: o.url }, o)),
-      // Las "extra" no tienen datos propios: conservan los de la imagen de origen
-      ...extras.map((e) => thumbnail({ id, url: e.url }, e)));
+      ...others.map((o) => thumbnail({ id: o.id, url: o.url }, o)));
     related.hidden = false;
     strip.querySelector('button')!.setAttribute('aria-current', String(shown.url === image.url));
   } catch (error) {

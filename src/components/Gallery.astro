@@ -6,7 +6,7 @@ const groups = categories.filter((c) => c !== 'character');
 ---
 <div data-gallery data-lang={lang} data-category={category}
   data-loading={t.loading} data-empty={t.empty} data-error={t.error} data-page={t.page} data-of={t.of}>
-  <details class="mb-6 rounded-xl bg-slate-900 p-4" open>
+  <details class="mb-6 rounded-xl bg-slate-900 p-4" open hidden={category === 'character'}>
     <summary class="cursor-pointer font-semibold">{t.filters}</summary>
     <div class="mt-4 space-y-4">
       <div class="flex flex-col gap-2 sm:flex-row">

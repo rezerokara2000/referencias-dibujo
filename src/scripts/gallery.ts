@@ -16,10 +16,11 @@ const next = $<HTMLButtonElement>('next');
 const pageLabel = $('counter');
 const msg = root.dataset;
 
-const params = new URLSearchParams(location.search);
+const isCharacters = category === 'character'; // solo nombres, sin filtros
+const params = new URLSearchParams(isCharacters ? '' : location.search);
 const selected = new Set(params.getAll('tag').map((t) => t.toLowerCase()));
 let character = params.get('character');
-let page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
+let page = Math.max(1, Math.floor(Number(new URLSearchParams(location.search).get('page'))) || 1);
 let request = 0; // descarta respuestas de búsquedas antiguas
 
 // Guarda filtros y página en la URL
@@ -54,14 +55,18 @@ async function load() {
         className: 'aspect-[3/4] w-full object-cover transition group-hover:scale-105',
       });
       setThumb(img, image);
-      grid.append(
-        el('a', {
-          href: `/${lang}/imagen/?id=${image.id}`,
-          target: '_blank',
-          rel: 'noopener',
-          className: 'group block overflow-hidden rounded-xl bg-slate-800',
-        }, img),
-      );
+      const link = el('a', {
+        href: `/${lang}/imagen/?id=${image.id}`,
+        target: '_blank',
+        rel: 'noopener',
+        className: 'group block overflow-hidden rounded-xl bg-slate-800',
+      }, img);
+      if (isCharacters) {
+        const name = image.personajes?.nombre ?? '';
+        img.alt = name;
+        link.append(el('p', { className: 'p-2 text-center font-semibold' }, name));
+      }
+      grid.append(link);
     }
     pager.hidden = pages <= 1;
     pageLabel.textContent = `${msg.page} ${page} ${msg.of} ${pages}`;
@@ -100,6 +105,7 @@ function goTo(target: number) {
 
 async function init() {
   update();
+  if (isCharacters) return;
   try {
     const { characters, tags } = await getFilterOptions();
     for (const { nombre } of characters) select.append(el('option', { value: nombre }, nombre));
